@@ -1,18 +1,22 @@
-name: Telegram Scheduled Message
+name: Telegram Test
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
-  notify:
+  test:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Verify secrets
+        run: |
+          echo "Bot token exists: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}"
+          echo "Chat ID exists: ${{ secrets.TELEGRAM_CHAT_ID != '' }}"
+
       - name: Send Telegram Message
         run: |
-          curl -X POST \
+          curl -v \
+            -X POST \
             "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
-            -d text="Hello from GitHub Actions. Time: $(date)"
+            -d text="Hello from GitHub Actions"
